@@ -300,7 +300,7 @@ function startMatch({ player, enemy, arenaId, mode, difficulty = 'normal', tutor
     hooks: {
       announce: (txt, dur) => hud.announce(txt, dur),
       tip: (key, dur) => hud.tip(t(key), dur),
-      onCombo: (n) => hud.flashCombo(n),
+      onCombo: (n, f) => hud.flashCombo(n, !!(f && !f.isPlayer)),
       onParry: () => { save.stats.parries++; checkAchievements(); },
       onKO: () => { save.stats.ko++; checkAchievements(); },
       onSpell: () => { save.stats.spellsCast++; checkAchievements(); },

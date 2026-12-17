@@ -109,5 +109,33 @@ function makeMatch() {
   ok(p.comboCount === combo0, 'whiff does not build combo');
 }
 
+// --- 5. guard meter: drains on block, breaks at empty, regenerates ---
+{
+  const m = makeMatch();
+  const [p, e] = m.fighters;
+  // put the defender in block state facing the attacker
+  e.setState('block');
+  e.blocking = true;
+  e.facing = p.x > e.x ? 1 : -1;
+  const st0 = e.stamina;
+  const r1 = e.takeHit({ dmg: 30, fromX: p.x, attacker: p });
+  ok(r1.blocked === true, 'attack while blocking is blocked');
+  ok(e.stamina < st0, `blocking drains guard (stamina ${st0.toFixed(0)} -> ${e.stamina.toFixed(0)})`);
+  // drain to the edge, then break
+  e.stamina = 4;
+  e.setState('block');
+  e.blocking = true;
+  const r2 = e.takeHit({ dmg: 30, fromX: p.x, attacker: p });
+  ok(r2.guardBreak === true, 'guard breaks when meter empties');
+  ok(e.state === 'hitstun', 'guard break stuns the defender');
+  // regeneration when not blocking
+  e.blocking = false;
+  e._guardBroken = 0;
+  e.setState('idle');
+  e.stamina = 40;
+  pump(m, 60);
+  ok(e.stamina > 45, `guard regenerates over time (stamina=${e.stamina.toFixed(1)})`);
+}
+
 console.log(fails ? `\n==== OPEN-FEAT: ${fails} FAILED ====` : '\n==== OPEN-FEAT: ALL PASS ====');
 process.exit(fails ? 1 : 0);

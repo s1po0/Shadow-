@@ -13,6 +13,7 @@ export class HUD {
           <div class="hp-bar"><div class="hp-ghost" id="hp-ghost-0"></div><div class="hp-fill" id="hp-fill-0"></div></div>
           <div class="rage-bar"><div class="rage-fill" id="rage-0"></div></div>
           <div class="shadow-bar"><div class="shadow-fill" id="shadow-0"></div></div>
+          <div class="guard-bar"><div class="guard-fill" id="guard-0"></div></div>
         </div>
         <div class="hud-center">
           <div id="round-timer">60</div>
@@ -26,6 +27,7 @@ export class HUD {
           <div class="hp-bar"><div class="hp-ghost" id="hp-ghost-1"></div><div class="hp-fill" id="hp-fill-1"></div></div>
           <div class="rage-bar"><div class="rage-fill" id="rage-1"></div></div>
           <div class="shadow-bar"><div class="shadow-fill" id="shadow-1"></div></div>
+          <div class="guard-bar"><div class="guard-fill" id="guard-1"></div></div>
         </div>
       </div>
       <div id="combo-readout"></div>
@@ -37,6 +39,8 @@ export class HUD {
     this.$ = (id) => this.el.querySelector('#' + id);
     this.ghost = [100, 100];
     this.ghostT = [0, 0];
+    this._comboN = 0;
+    this._comboEnemy = false;
     this.announceT = 0;
     this.tipT = 0;
     this.$('pause-btn').addEventListener('pointerdown', (e) => {
@@ -74,20 +78,40 @@ export class HUD {
     this.$('rage-1').classList.toggle('full', f1.rage >= 100);
     this.$('shadow-0').style.width = f0.energy + '%';
     this.$('shadow-1').style.width = f1.energy + '%';
+    // guard meter (stamina) — drains on block, breaks at empty
+    const g0 = Math.max(0, Math.min(100, f0.stamina));
+    const g1 = Math.max(0, Math.min(100, f1.stamina));
+    this.$('guard-0').style.width = g0 + '%';
+    this.$('guard-1').style.width = g1 + '%';
+    this.$('guard-0').classList.toggle('low', g0 < 30);
+    this.$('guard-1').classList.toggle('low', g1 < 30);
+    this.$('guard-0').classList.toggle('broken', f0._guardBroken > 0);
+    this.$('guard-1').classList.toggle('broken', f1._guardBroken > 0);
     this.$('round-timer').textContent = Math.max(0, Math.ceil(timer));
     // round pips
     this.$('wd-0-0').classList.toggle('on', wins[0] >= 1);
     this.$('wd-0-1').classList.toggle('on', wins[0] >= 2);
     this.$('wd-1-0').classList.toggle('on', wins[1] >= 1);
     this.$('wd-1-1').classList.toggle('on', wins[1] >= 2);
-    // combo
-    const combo = f0.comboCount;
+    // combo counter (screen centre) — pops on every new hit, either side
     const cr = this.$('combo-readout');
-    if (combo >= 2 && f1.comboTimer > 0 || combo >= 2) {
-      cr.textContent = `${combo} ${t('hud.combo')}!`;
-      cr.classList.add('show');
+    const c0 = f0.comboCount >= 2 && f0.comboTimer > 0;
+    const c1 = f1.comboCount >= 2 && f1.comboTimer > 0;
+    if (c0 || c1) {
+      const n = c0 ? f0.comboCount : f1.comboCount;
+      const enemy = !c0;
+      if (n !== this._comboN || enemy !== this._comboEnemy) {
+        cr.textContent = `${n} ${t('hud.combo')}!`;
+        cr.classList.toggle('enemy', enemy);
+        cr.classList.toggle('tier-mid', n >= 4 && n < 7);
+        cr.classList.toggle('tier-high', n >= 7);
+        cr.classList.remove('pop'); void cr.offsetWidth;
+        cr.classList.add('pop', 'show');
+        this._comboN = n; this._comboEnemy = enemy;
+      }
     } else {
       cr.classList.remove('show');
+      this._comboN = 0; this._comboEnemy = false;
     }
     if (this.announceT > 0) {
       this.announceT -= dt;
@@ -113,9 +137,14 @@ export class HUD {
     this.tipT = dur;
   }
 
-  flashCombo(n) {
+  flashCombo(n, enemy = false) {
     const cr = this.$('combo-readout');
     cr.textContent = `${n} ${t('hud.combo')}!`;
-    cr.classList.add('show');
+    cr.classList.toggle('enemy', enemy);
+    cr.classList.toggle('tier-mid', n >= 4 && n < 7);
+    cr.classList.toggle('tier-high', n >= 7);
+    cr.classList.remove('pop'); void cr.offsetWidth;
+    cr.classList.add('pop', 'show');
+    this._comboN = n; this._comboEnemy = enemy;
   }
 }
