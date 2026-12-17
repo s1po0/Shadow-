@@ -36,6 +36,7 @@ export class Match {
     this.round = 1;
     this.wins = [0, 0];
     this.timer = 60;
+    this.dummyMode = 'ai';
     this.hitstop = 0;
     this.timeScale = 1;
     this.slowT = 0;
@@ -118,14 +119,19 @@ export class Match {
     this.projectiles.update(sdt);
     this._updateProjectiles(sdt);
 
-    // brains
-    for (const b of this.brains) b.update(sdt);
+    // brains (skipped while the training dummy is overridden)
+    if (!(this.mode === 'training' && this.dummyMode !== 'ai')) {
+      for (const b of this.brains) b.update(sdt);
+    }
 
     // fighters
     for (let i = 0; i < this.fighters.length; i++) {
       const f = this.fighters[i];
       f.rememberBlade();
-      const intent = intents && intents[i] ? intents[i] : undefined;
+      let intent = intents && intents[i] ? intents[i] : undefined;
+      if (this.mode === 'training' && i === 1 && this.dummyMode !== 'ai') {
+        intent = this._dummyIntent();
+      }
       f.update(sdt, this, intent);
       if (f._playedSound) { sfx(f._playedSound); f._playedSound = null; }
       if (f._pendingSwing) {
@@ -136,9 +142,22 @@ export class Match {
         f._pendingThrow = false;
         this._spawnKnife(f);
       }
-      // clamp inside arena
+      // clamp inside arena + wall splat when knocked into the boundary
       const half = this.arena.width / 2 - 40;
+      const rawX = f.x;
       f.x = Math.max(-half, Math.min(half, f.x));
+      if (rawX !== f.x && f.state === 'hitstun' && Math.abs(f.vx) > 130 &&
+          Math.sign(f.vx) === Math.sign(rawX) && f._wallCd <= 0) {
+        f._wallCd = 0.9;
+        f.hitstunT = Math.max(f.hitstunT, 0.16);
+        f.vx = -Math.sign(rawX) * 90; // bounce off the wall
+        this.hitstop = Math.max(this.hitstop, 0.07);
+        this.camera.shake(9, Math.atan2(0, -Math.sign(rawX)));
+        this.particles.dust(f.x, f.y - 50, 8, -Math.sign(rawX));
+        this.particles.sparks(f.x, f.y - 50, 7, '255,200,140');
+        sfx('clang');
+        vibrate(24);
+      }
       this._autoFace(f);
       // footstep particles
       if (f.state === 'walk' && f.grounded && Math.random() < 0.12) {
@@ -146,6 +165,15 @@ export class Match {
       }
     }
     this._separate();
+
+    // training dojo: regenerating HP (open-source dojo convention)
+    if (this.mode === 'training') {
+      for (const f of this.fighters) {
+        if (!f.dead && f.hp < f.maxHp && f.state !== 'hitstun' && f.state !== 'down') {
+          f.hp = Math.min(f.maxHp, f.hp + 30 * sdt);
+        }
+      }
+    }
 
     this._stateMachine(sdt);
     this._tutorial(sdt);
@@ -238,6 +266,17 @@ export class Match {
     this.timer = 60;
     this.hooks.announce?.(roundN(this.round), 1.1);
     sfx('roundWin');
+  }
+
+  /* training dummy: ai | stand | block | crouch | attack */
+  _dummyIntent() {
+    const i = { moveX: 0, jump: false, crouch: false, block: false,
+      attack: null, magic: null, ranged: false, dash: 0 };
+    const m = this.dummyMode;
+    if (m === 'block') i.block = true;
+    else if (m === 'crouch') i.crouch = true;
+    else if (m === 'attack' && (this.time % 1.4) < 1 / 60) i.attack = 'punch';
+    return i;
   }
 
   _trainingReset() {
@@ -338,6 +377,7 @@ export class Match {
     const hx = (attacker.x + target.x) / 2;
     const hy = target.y - 70;
 
+    if (result.whiffed) return; // dodged / invulnerable: attack passes through
     if (result.parried) {
       this.stats.parries++;
       if (attacker.team === 0) this.hooks.onParry?.();
@@ -498,6 +538,7 @@ export class Match {
       dmg: p.dmg, fromX: p.x, kind: 'strike', attacker: p.owner || null,
       canBlock: true, headHit: box ? box.part === 'head' : false,
     });
+    if (result.whiffed) return;
     if (result.parried) {
       sfx('parry');
       this.hooks.announce?.(t('hud.perfect'), 0.8);

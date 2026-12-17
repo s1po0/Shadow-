@@ -114,6 +114,7 @@ export function buildScreens(root, handlers) {
       <div class="btn-row" style="flex-direction:column;align-items:center">
         <button class="btn primary" data-a="resume">${t('menu.resume')}</button>
         <button class="btn" data-a="restart">${t('menu.restart')}</button>
+        <button class="btn" data-a="dummy" id="pause-dummy" hidden></button>
         <button class="btn" data-a="settings">${t('pause.settings')}</button>
         <button class="btn" data-a="quit">${t('menu.quit')}</button>
       </div>
@@ -209,6 +210,7 @@ export function buildScreens(root, handlers) {
   results.innerHTML = `
     <div class="panel" style="text-align:center;min-width:min(90vw,520px)">
       <h2 id="res-title">${t('results.win')}</h2>
+      <div id="res-rank" hidden></div>
       <div id="res-rewards"></div>
       <div class="hint" id="res-xp-label"></div>
       <div class="xp-bar"><div class="xp-fill" id="res-xp"></div></div>

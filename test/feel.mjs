@@ -97,5 +97,28 @@ try {
   bad('exception: ' + (e && e.stack || e));
 }
 
+// ---- combo damage scaling (open-source fighting-game rule) ----
+try {
+  const atk = new Fighter('p1', { type: 'light', speed: 3 });
+  const f = new Fighter('p2', { type: 'heavy' });
+  atk.comboCount = 3; // 4th hit of a combo
+  const base = f.maxHp;
+  f.takeHit({ dmg: 50, fromX: atk.x, attacker: atk });
+  const scaled = base - f.hp;
+  ok(scaled < 50, `combo scaling reduces 50 -> ${scaled}`);
+  ok(scaled >= Math.floor(50 * 0.6), `scales within expected band (${scaled})`);
+} catch (e) { bad('scaling exception: ' + (e && e.stack || e)); }
+
+// ---- dash i-frames + whiff ----
+try {
+  const atk = new Fighter('p1', { type: 'light', speed: 3 });
+  const f = new Fighter('p2', { type: 'heavy' });
+  f.dash(1);
+  ok(f.invulnT > 0.1, `dash grants i-frames (${f.invulnT.toFixed(2)}s)`);
+  const r = f.takeHit({ dmg: 30, fromX: atk.x, attacker: atk });
+  ok(r.whiffed === true, 'attack during dash i-frames whiffs');
+  ok(f.hp === f.maxHp, 'no damage through i-frames');
+} catch (e) { bad('dash exception: ' + (e && e.stack || e)); }
+
 console.log(failed ? '\n==== FEEL: FAILED ====' : '\n==== FEEL: ALL PASS ====');
 process.exit(failed ? 1 : 0);

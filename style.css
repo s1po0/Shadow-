@@ -290,3 +290,17 @@ select{background:#101018;color:var(--fg);border:1px solid rgba(232,193,128,.3);
 
 @media (pointer:fine){#touch-controls{display:none!important}}
 @media (max-height:420px){.btn{padding:9px 20px}.menu-title{font-size:clamp(24px,6vw,44px)}}
+
+/* ============ results rank badge ============ */
+#res-rank{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:clamp(30px,7vw,56px);
+  font-weight:700;
+  letter-spacing:.18em;
+  margin:6px 0 2px;
+  text-transform:uppercase;
+}
+.rank-S{color:#ffd27a;text-shadow:0 0 26px rgba(255,200,90,.85),0 0 60px rgba(255,160,40,.4)}
+.rank-A{color:#8ce8a0;text-shadow:0 0 20px rgba(120,240,150,.6)}
+.rank-B{color:#7fd4ff;text-shadow:0 0 18px rgba(90,190,255,.55)}
+.rank-C{color:#9aa0b0;text-shadow:0 0 14px rgba(150,160,180,.4)}

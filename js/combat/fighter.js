@@ -71,9 +71,9 @@ export class Fighter {
     this.invulnT = 0;
     this.cloneOwner = null;
     this.aiIntent = { moveX: 0, jump: false, crouch: false, block: false, attack: null, magic: null, ranged: false, dash: 0 };
-    this.inputBuffer = [];
     this.chainNext = null;
     this.chainT = 0;
+    this._wallCd = 0;
     this.walkPhase = 0;
     this.walkDist = 0;
     this.footLPlant = null;
@@ -208,6 +208,7 @@ export class Fighter {
     if (this.state === 'dash' && this.stateT < 8) return;
     this.dashDir = dir;
     this.dashT = 0.22;
+    this.invulnT = Math.max(this.invulnT, 0.16); // i-frames during dash
     this.setState('dash');
     this.invulnT = 0.08;
     this._sound = 'dash';
@@ -253,7 +254,7 @@ export class Fighter {
 
   /* ---------- damage ---------- */
   takeHit({ dmg, fromX, kind = 'strike', knockdown = false, launch = false, headHit = false, attacker = null, canBlock = true }) {
-    if (this.dead || this.invulnT > 0) return { dealt: 0, blocked: false, parried: false };
+    if (this.dead || this.invulnT > 0) return { dealt: 0, blocked: false, parried: false, whiffed: true };
     let damage = Math.max(1, Math.round(dmg * (attacker ? attacker.damageMul : 1)));
     if (attacker && attacker.isRage) damage = Math.round(damage * 1.4);
     if (headHit) damage = Math.round(damage * 1.6);
@@ -285,6 +286,11 @@ export class Fighter {
         return { dealt: chip, blocked: false, parried: false, guardBreak: true, attacker };
       }
       return { dealt: chip, blocked: true, parried: false, attacker };
+    }
+
+    // combo damage scaling: later hits in a combo deal less
+    if (attacker && attacker.comboCount > 0) {
+      damage = Math.max(1, Math.round(damage * Math.max(0.35, 1 - attacker.comboCount * 0.08)));
     }
 
     // clean hit
@@ -360,6 +366,7 @@ export class Fighter {
     this.invulnT = Math.max(0, this.invulnT - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt);
     this.squashT = Math.max(0, this.squashT - dt);
+    if (this._wallCd > 0) this._wallCd -= dt;
     this.rageFlash = Math.max(0, this.rageFlash - dt);
     if (this.rageTimer > 0) this.rageTimer -= dt;
     this.perfectWindow = Math.max(0, this.perfectWindow - 1);

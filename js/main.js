@@ -338,6 +338,21 @@ function startMatch({ player, enemy, arenaId, mode, difficulty = 'normal', tutor
   }, 1600);
 }
 
+/* performance rank S/A/B/C — arcade-style results scoring */
+function computeRank(res, won) {
+  const st = res.stats;
+  const maxCombo = st.maxCombo[0] || 0;
+  const taken = st.damage[1] || 0;
+  const parries = st.parries || 0;
+  let score = won ? 55 : 12;
+  const hpRef = match && match.fighters[0] ? match.fighters[0].maxHp : 100;
+  score += 25 * Math.max(0, 1 - Math.min(1, taken / (hpRef * 2)));
+  score += Math.min(15, maxCombo * 1.5);
+  score += Math.min(10, parries * 2);
+  if (won && taken <= 0) score += 15;
+  return score >= 95 ? 'S' : score >= 78 ? 'A' : score >= 60 ? 'B' : 'C';
+}
+
 function finishMatch(res) {
   fightScreenActive = false;
   hud.hide();
@@ -350,6 +365,7 @@ function finishMatch(res) {
     showResults({
       won, gold: 0, gems: 0, xp: 0, loot: [],
       title: won ? t('results.p1win') : t('results.p2win'),
+      rank: computeRank(res, won),
     });
     return;
   }
@@ -439,7 +455,8 @@ function finishMatch(res) {
   save.stats.goldEarned += gold;
   grantXP(xp);
 
-  showResults({ won, gold, gems, xp, loot, title: won ? t('results.win') : t('results.lose') });
+  showResults({ won, gold, gems, xp, loot, title: won ? t('results.win') : t('results.lose'),
+    rank: computeRank(res, won) });
 }
 
 function randomLoot(type) {
@@ -495,6 +512,16 @@ function showResults(data) {
   const elr = screens.sys.get('results');
   elr.querySelector('#res-title').textContent = data.title;
   elr.querySelector('#res-title').style.color = data.won ? '#ffd27a' : '#ff7a6a';
+  const rankEl = elr.querySelector('#res-rank');
+  if (rankEl) {
+    if (data.rank) {
+      rankEl.hidden = false;
+      rankEl.textContent = t('results.rank', data.rank);
+      rankEl.className = 'rank-' + data.rank;
+    } else {
+      rankEl.hidden = true;
+    }
+  }
   elr.querySelector('#res-rewards').innerHTML = data.won || data.gold ? `
     <div class="reward-line"><span>${t('results.gold')}</span><span class="amt">+${data.gold}</span></div>
     <div class="reward-line"><span>${t('results.gems')}</span><span class="amt">+${data.gems}</span></div>
@@ -828,6 +855,14 @@ function handlePause(a) {
       pauseReturn = 'fight';
       showScreen('pause');
       touchControls.hidden = true;
+      const dummyBtn = document.getElementById('pause-dummy');
+      if (dummyBtn) {
+        dummyBtn.hidden = match.mode !== 'training';
+        if (!dummyBtn.hidden) {
+          dummyBtn.textContent =
+            t('training.dummy', t('training.d.' + (match.dummyMode || 'ai')));
+        }
+      }
       return;
     }
     return;
@@ -846,6 +881,15 @@ function handlePause(a) {
       match.timer = 60;
       hud.announce(t('fight.roundN').replace('{n}', '1'), 1.1);
     }
+    return;
+  }
+  if (a === 'dummy' && match && match.mode === 'training') {
+    const order = ['ai', 'stand', 'block', 'crouch', 'attack'];
+    const idx = order.indexOf(match.dummyMode || 'ai');
+    match.dummyMode = order[(idx + 1) % order.length];
+    const btn = document.getElementById('pause-dummy');
+    if (btn) btn.textContent = t('training.dummy', t('training.d.' + match.dummyMode));
+    sfx('move');
     return;
   }
   if (a === 'settings') {
