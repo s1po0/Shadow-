@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SHADOW &amp; FLAME</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="ui-root"></div>
+  <div id="touch-controls" hidden>
+    <div id="dpad" class="tc-side">
+      <button class="tc-btn tc-dir" data-dir="left" aria-label="left">&#9664;</button>
+      <button class="tc-btn tc-dir" data-dir="right" aria-label="right">&#9654;</button>
+      <button class="tc-btn tc-dir" data-dir="up" aria-label="up">&#9650;</button>
+      <button class="tc-btn tc-dir" data-dir="down" aria-label="down">&#9660;</button>
+    </div>
+    <div id="action-pad" class="tc-side">
+      <button class="tc-btn tc-act" data-act="block">B</button>
+      <button class="tc-btn tc-act" data-act="ranged">R</button>
+      <button class="tc-btn tc-act" data-act="magic">M</button>
+      <button class="tc-btn tc-act" data-act="kick">K</button>
+      <button class="tc-btn tc-act" data-act="punch">P</button>
+    </div>
+    <button id="pause-btn" class="tc-btn" aria-label="pause">&#10073;&#10073;</button>
+  </div>
+  <div id="rotate-hint" hidden><div id="rotate-inner"></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1a1030"/>
+      <stop offset="100%" stop-color="#07070d"/>
+    </radialGradient>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#c94b0a"/>
+      <stop offset="60%" stop-color="#ff8a3d"/>
+      <stop offset="100%" stop-color="#ffd27a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#g)"/>
+  <circle cx="256" cy="230" r="150" fill="#ff7a2f" opacity=".14"/>
+  <!-- silhouette fighter -->
+  <g fill="#0b0b12" stroke="#ff8a3d" stroke-width="7" stroke-linejoin="round">
+    <circle cx="238" cy="150" r="34"/>
+    <path d="M214 186 q-30 14 -36 58 l-14 78 34 10 18 -60 6 96 34 0 10 -110 26 62 32 -14 -30 -76 q-10 -34 -40 -44 z"/>
+    <path d="M176 250 l-46 44 22 26 52 -38 z"/>
+  </g>
+  <!-- ember blade -->
+  <path d="M300 330 L436 128" stroke="url(#fl)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M300 330 L436 128" stroke="#fff2d8" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <circle cx="238" cy="146" r="7" fill="#4fd8ff"/>
+</svg>
