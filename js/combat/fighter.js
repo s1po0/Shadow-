@@ -80,6 +80,10 @@ export class Fighter {
     this.footRPlant = null;
     this.settle = 0;
     this.hurtFlash = 0;
+    this.squashT = 0;      // impact squash (game feel)
+    this._buf = null;      // input buffer entry
+    this._bufT = 0;        // buffer frames left
+    this._world = null;
     this.castT = 0;
     this.energyGainMul = 1;
     this.damageMul = 1;
@@ -286,8 +290,13 @@ export class Fighter {
     // clean hit
     this.hp -= damage;
     this.hurtFlash = 0.14;
+    this.squashT = kind === 'launch' ? 0.18 : 0.14; // impact squash
     this.blocking = false;
-    const kb = kind === 'sweep' ? 260 : kind === 'launch' ? 200 : 210;
+    // knockback scales with attacker weapon weight (heavy pushes harder)
+    const wMul = attacker && attacker.weaponStats && attacker.weaponStats.cls
+      ? 0.75 + attacker.weaponStats.cls.weight * 0.5 : 1;
+    const kb = (kind === 'sweep' ? 260 : kind === 'launch' ? 200 : 210) *
+      wMul * (headHit ? 1.15 : 1);
     this.vx = (fromX < this.x ? 1 : -1) * kb;
     if (attacker) {
       attacker.energy = Math.min(100, attacker.energy + 7 * attacker.energyGainMul);
@@ -338,6 +347,7 @@ export class Fighter {
 
   /* ---------- per-frame update ---------- */
   update(dt, world, intentArg) {
+    if (world) this._world = world;
     if (this.dead) {
       this.koT += dt;
       this.anim.update(dt); // KO anim advances here (no state handler runs)
@@ -349,6 +359,7 @@ export class Fighter {
     this.stateT += dt;
     this.invulnT = Math.max(0, this.invulnT - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt);
+    this.squashT = Math.max(0, this.squashT - dt);
     this.rageFlash = Math.max(0, this.rageFlash - dt);
     if (this.rageTimer > 0) this.rageTimer -= dt;
     this.perfectWindow = Math.max(0, this.perfectWindow - 1);
@@ -371,8 +382,31 @@ export class Fighter {
       this.stamina = Math.min(100, this.stamina + dt * 14);
     }
 
-    const intent = intentArg ||
+    let intent = intentArg ||
       (this.isPlayer ? (world.playerIntent || this.aiIntent) : this.aiIntent);
+
+    // input buffer (~10 frames): presses made while unable to act are
+    // queued and released the moment the fighter becomes actionable
+    if (this._bufT > 0) {
+      this._bufT -= 1;
+      if (this._bufT <= 0) this._buf = null;
+    }
+    if (intent && !this.dead) {
+      const wants = intent.attack || intent.magic || intent.ranged || intent.jump;
+      if (wants && !this.canAct()) {
+        this._buf = { attack: intent.attack, magic: intent.magic,
+          ranged: intent.ranged, jump: intent.jump };
+        this._bufT = 10;
+      } else if (this._buf && this.canAct()) {
+        intent = { ...intent,
+          attack: intent.attack || this._buf.attack,
+          magic: intent.magic || this._buf.magic,
+          ranged: intent.ranged || this._buf.ranged,
+          jump: intent.jump || this._buf.jump };
+        this._buf = null;
+        this._bufT = 0;
+      }
+    }
 
     switch (this.state) {
       case 'idle': case 'walk': case 'crouch':
@@ -633,6 +667,8 @@ export class Fighter {
           this._landT = 0.14;
           this._sound = 'land';
           this._airAtk = false;
+          this.squashT = Math.max(this.squashT, 0.1); // landing squash
+          if (this._world && this._world.particles) this._world.particles.dust(this.x, this.y, 5, 0);
         }
         if (this.state === 'dead') { this.vx *= 0.4; }
         if (this.state === 'hitstun' && this.anim.moveId === 'hit_launch') {

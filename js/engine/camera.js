@@ -11,6 +11,7 @@ export class Camera {
     this.bounds = { minX: -1e9, maxX: 1e9, minY: -1e9, maxY: 1e9 };
     this.smooth = 6;
     this.ox = 0; this.oy = 0; // shake offset (render)
+    this.shakeAng = null;     // directional shake (force direction)
   }
 
   setBounds(b) { this.bounds = b; }
@@ -28,18 +29,26 @@ export class Camera {
     this.y = Math.max(b.minY, Math.min(b.maxY, this.y));
   }
 
-  shake(amount) {
+  /* directional shake: kick along the force angle, fast exponential taper */
+  shake(amount, angle) {
     this.shakeAmt = Math.min(26, Math.max(this.shakeAmt, amount));
     this.shakeT = 0.32;
+    if (angle !== undefined) this.shakeAng = angle;
   }
 
   update(dt) {
     if (this.shakeT > 0) {
       this.shakeT -= dt;
-      const s = this.shakeAmt * Math.max(0, this.shakeT / 0.32);
-      this.ox = (Math.random() * 2 - 1) * s;
-      this.oy = (Math.random() * 2 - 1) * s;
-      if (this.shakeT <= 0) { this.shakeAmt = 0; this.ox = 0; this.oy = 0; }
+      const s = this.shakeAmt * Math.pow(Math.max(0, this.shakeT) / 0.32, 1.6);
+      if (this.shakeAng !== null) {
+        const c = Math.cos(this.shakeAng), sn = Math.sin(this.shakeAng);
+        this.ox = c * s * 0.75 + (Math.random() * 2 - 1) * s * 0.45;
+        this.oy = sn * s * 0.75 + (Math.random() * 2 - 1) * s * 0.45;
+      } else {
+        this.ox = (Math.random() * 2 - 1) * s;
+        this.oy = (Math.random() * 2 - 1) * s;
+      }
+      if (this.shakeT <= 0) { this.shakeAmt = 0; this.shakeAng = null; this.ox = 0; this.oy = 0; }
     } else { this.ox = 0; this.oy = 0; }
   }
 

@@ -265,7 +265,10 @@ export class Match {
     const loser = this.fighters[1 - winner];
     if (loser.dead && this.slowT <= 0 && this.state === 'fight') {
       this.slowT = 0.9;
-      this.camera.shake(18);
+      {
+        const w = this.fighters[winner], l = this.fighters[1 - winner];
+        this.camera.shake(18, Math.atan2(l.y - w.y, l.x - w.x));
+      }
       this.hitstop = 0.12;
       this.hooks.announce?.(t('hud.ko'), 1.4);
       sfx('ko');
@@ -345,7 +348,7 @@ export class Match {
       attacker.vx = (attacker.x < target.x ? -1 : 1) * 200;
       this.hooks.announce?.(t('hud.perfect'), 0.9);
       sfx('parry');
-      this.camera.shake(8);
+      this.camera.shake(8, Math.atan2(attacker.y - target.y, attacker.x - target.x));
       this.hitstop = 0.09;
       this.particles.sparks(hx, hy, 14, '160,240,255');
       vibrate(30);
@@ -354,13 +357,13 @@ export class Match {
     if (result.blocked) {
       this.stats.blocks++;
       sfx(Math.random() < 0.4 ? 'clang' : 'block');
-      this.camera.shake(4);
+      this.camera.shake(4, Math.atan2(target.y - attacker.y, target.x - attacker.x));
       this.hitstop = 0.05;
       this.particles.sparks(hx, hy, 6, '200,210,255');
       if (result.guardBreak) {
         this.hooks.announce?.(t('hud.guardBreak'), 1);
         sfx('hitHeavy');
-        this.camera.shake(12);
+        this.camera.shake(12, Math.atan2(target.y - attacker.y, target.x - attacker.x));
       }
       vibrate(20);
       // combo reset on block
@@ -372,7 +375,8 @@ export class Match {
     const heavy = def.damage >= 12;
     sfx(heavy ? 'hitHeavy' : 'hit');
     vibrate(heavy ? [0, 30, 40, 30] : 25);
-    this.camera.shake(Math.min(16, 4 + def.damage * 0.6));
+    this.camera.shake(Math.min(16, 4 + def.damage * 0.6),
+      Math.atan2(target.y - attacker.y, target.x - attacker.x));
     this.hitstop = Math.min(0.14, 0.05 + def.damage * 0.004);
     this.particles.hitFlash(hx, hy, heavy ? 12 : 8);
     this.particles.sparks(hx, hy, heavy ? 14 : 8, isHead ? '255,240,180' : '255,160,90');
@@ -444,7 +448,7 @@ export class Match {
           p.hitSet.add('go');
           this.particles.lightningFx(p.x, 0, 560);
           sfx('lightning');
-          this.camera.shake(10);
+          this.camera.shake(10, Math.PI / 2);
         }
         if (p.warn <= 0 && target && !p.hitSet.has(target) && !target.dead) {
           if (Math.abs(target.x - p.x) < p.r && Math.abs((target.y - 70) - (p.y0 + 280)) < 320) {
@@ -501,7 +505,7 @@ export class Match {
     }
     if (result.blocked) { sfx('block'); return; }
     sfx(p.kind === 'knife' ? 'knifeHit' : 'hit');
-    this.camera.shake(6);
+    this.camera.shake(6, Math.atan2(target.y - p.y, target.x - p.x));
     this.particles.hitFlash(target.x, target.y - 70, 7);
     if (p.owner) {
       p.owner.comboCount++;

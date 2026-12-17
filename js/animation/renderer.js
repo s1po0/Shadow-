@@ -153,6 +153,14 @@ export function drawFighter(ctx, fighter, opts = {}) {
 
   ctx.save();
 
+  // impact squash & stretch: energy transfer on hit / landing (10-20%)
+  if (fighter.squashT > 0) {
+    const k = Math.pow(Math.min(1, fighter.squashT / 0.16), 0.8);
+    ctx.translate(fighter.x, fighter.y);
+    ctx.scale(1 + 0.13 * k, 1 - 0.17 * k);
+    ctx.translate(-fighter.x, -fighter.y);
+  }
+
   // aura when raging
   if (fighter.isRage) {
     const g = ctx.createRadialGradient(fighter.x, fighter.y - 70, 10, fighter.x, fighter.y - 70, 120);
