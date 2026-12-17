@@ -376,6 +376,9 @@ export class Match {
     this.hitstop = Math.min(0.14, 0.05 + def.damage * 0.004);
     this.particles.hitFlash(hx, hy, heavy ? 12 : 8);
     this.particles.sparks(hx, hy, heavy ? 14 : 8, isHead ? '255,240,180' : '255,160,90');
+    this.particles.slash(hx, hy - 4,
+      Math.atan2(target.y - attacker.y, target.x - attacker.x),
+      heavy ? '255,170,100' : '255,230,190');
     attacker.comboCount++;
     attacker.comboTimer = 1.3;
     target.comboCount = 0;
@@ -558,9 +561,17 @@ export class Match {
     this._drawProjectiles(ctx);
     this.particles.draw(ctx, this._quality);
 
-    // reset + vignette
+    // reset + vignette + cinematic grade
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.bg.drawVignette(ctx, viewW, viewH);
+    if (this._quality !== 'low') {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#aebfe8';
+      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
 
     // hitstop flash
     if (this.hitstop > 0.06) {

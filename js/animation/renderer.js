@@ -93,7 +93,7 @@ function drawArmorLayers(ctx, fk, s, items, color) {
     ctx.lineTo(b.x - nx * 12 * s, b.y - ny * 12 * s);
     ctx.lineTo(a.x - nx * 16 * s, a.y - ny * 16 * s);
     ctx.closePath();
-    ctx.fillStyle = '#0b0b12';
+    ctx.fillStyle = '#050509';
     ctx.fill();
     // tier trim
     ctx.strokeStyle = color;
@@ -106,7 +106,7 @@ function drawArmorLayers(ctx, fk, s, items, color) {
     const head = boneEnd(fk, 'neck');
     const r = 15 * s;
     const f = fk.facing || 1;
-    ctx.fillStyle = '#0b0b12';
+    ctx.fillStyle = '#050509';
     ctx.beginPath();
     if (items.helmetTier === 'legendary') {
       // horned crown
@@ -118,7 +118,7 @@ function drawArmorLayers(ctx, fk, s, items, color) {
       ctx.moveTo(head.x + r * 0.7 * f, head.y - r * 0.7);
       ctx.quadraticCurveTo(head.x + r * 1.7 * f, head.y - r * 1.9, head.x + r * 0.6 * f, head.y - r * 1.5);
       ctx.lineWidth = 4 * s;
-      ctx.strokeStyle = '#0b0b12';
+      ctx.strokeStyle = '#050509';
       ctx.stroke();
     } else if (items.helmetTier === 'epic') {
       ctx.ellipse(head.x, head.y - r * 0.35, r * 1.15, r * 0.95, 0, 0, Math.PI * 2);
@@ -168,7 +168,7 @@ export function drawFighter(ctx, fighter, opts = {}) {
   const flashing = fighter.hurtFlash > 0;
 
   const paintBody = (fillOnly) => {
-    const fill = flashing ? '#ffffff' : '#0a0a10';
+    const fill = flashing ? '#ffffff' : '#040408';
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     // back limbs
@@ -199,13 +199,24 @@ export function drawFighter(ctx, fighter, opts = {}) {
     for (const n of FRONT_LIMBS) { ctx.beginPath(); drawLimb(ctx, fk, n, s); ctx.fill(); }
   };
 
+  // backlight halo: silhouette pops off the scenery
+  if (!flashing && quality !== 'low') {
+    const hg = ctx.createRadialGradient(fighter.x, fighter.y - 78, 8, fighter.x, fighter.y - 78, 115 * s);
+    hg.addColorStop(0, rim + '30');
+    hg.addColorStop(1, 'transparent');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(fighter.x, fighter.y - 78, 115 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // pass 1: rim glow (thick stroke of rim color)
   if (!flashing && quality !== 'low') {
     ctx.save();
     ctx.shadowColor = rim;
-    ctx.shadowBlur = 14 * s;
+    ctx.shadowBlur = 11 * s;
     ctx.strokeStyle = rim;
-    ctx.lineWidth = 5 * s;
+    ctx.lineWidth = 4 * s;
     ctx.lineJoin = 'round';
     // stroke each part outline
     for (const n of [...BACK_LIMBS, ...FRONT_LIMBS]) {
@@ -238,10 +249,10 @@ export function drawFighter(ctx, fighter, opts = {}) {
 
   // scarf / hair (secondary motion) behind head if quality allows
   if (quality !== 'low' && fighter.scarf) {
-    fighter.scarf.draw(ctx, { width: 13 * s, color: '#0a0a10', rim: flashing ? '#fff' : rim, rimW: 1.6 * s });
+    fighter.scarf.draw(ctx, { width: 13 * s, color: '#040408', rim: flashing ? '#fff' : rim, rimW: 1.6 * s });
   }
   if (quality !== 'low' && fighter.hair) {
-    fighter.hair.draw(ctx, { width: 9 * s, color: '#0a0a10', rim: flashing ? '#fff' : rim, rimW: 1.4 * s });
+    fighter.hair.draw(ctx, { width: 9 * s, color: '#040408', rim: flashing ? '#fff' : rim, rimW: 1.4 * s });
   }
 
   // weapon in hand

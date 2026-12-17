@@ -18,6 +18,7 @@ import { ACTS, flatNodes } from './data/story.js';
 import { weaponItems, resolveWeapon } from './combat/weapons.js';
 import { armorItems, rangedItems, magicItems, equipmentStats } from './data/armor.js';
 import { SPELLS } from './combat/magic.js';
+import { Background } from './world/backgrounds.js';
 import { sfx as _s } from './engine/audio.js';
 
 /* ---------------- boot ---------------- */
@@ -895,8 +896,8 @@ const loop = createLoop({
       screens.sys.current === 'versus' || screens.sys.current === 'results')) {
       match.render(ctx, viewW, viewH, dt, loop.alpha);
     } else {
-      // menu backdrop: subtle animated embers
-      drawMenuBackdrop(ctx, viewW, viewH, performance.now() / 1000);
+      // menu backdrop: cinematic scene + drifting embers
+      drawMenuBackdrop(ctx, viewW, viewH, dt, performance.now() / 1000);
     }
     if (save.settings.showFps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -907,20 +908,13 @@ const loop = createLoop({
   },
 });
 
-function drawMenuBackdrop(c, w, h, time) {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#0a0a16');
-  g.addColorStop(0.6, '#12101e');
-  g.addColorStop(1, '#07070d');
-  c.fillStyle = g;
-  c.fillRect(0, 0, w, h);
-  const rg = c.createRadialGradient(w / 2, h * 0.8, 20, w / 2, h * 0.8, h * 0.8);
-  rg.addColorStop(0, 'rgba(255,120,50,0.22)');
-  rg.addColorStop(1, 'transparent');
-  c.fillStyle = rg;
-  c.fillRect(0, 0, w, h);
+const menuBg = new Background('prologue');
+function drawMenuBackdrop(c, w, h, dt, time) {
+  menuBg.draw(c, time * 10, -40, w, h, dt);
+  menuBg.drawVignette(c, w, h);
+  // drifting embers over the scene
   c.fillStyle = 'rgba(255,150,70,0.6)';
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 34; i++) {
     const t0 = (time * (26 + (i * 9) % 30) + i * 131) % (h + 80);
     const x = ((i * 167 + Math.sin(time * 0.7 + i) * 40) % (w + 60)) - 30;
     const y = h + 40 - t0;

@@ -61,6 +61,11 @@ export class ParticlePool {
     }
   }
 
+  slash(x, y, ang, color = '255,225,180') {
+    this.spawn({ x, y, vx: 0, vy: 0, life: 0.17, size: 52, color,
+      kind: 'slash', drag: 1, rot: ang });
+  }
+
   hitFlash(x, y, n = 7) {
     this.sparks(x, y, n, '255,240,200');
     this.spawn({ x, y, vx: 0, vy: 0, life: 0.12, size: 26, color: '255,255,255', kind: 'ring', drag: 1 });
@@ -130,6 +135,15 @@ export class ParticlePool {
           ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
           ctx.stroke();
           break;
+        case 'slash': {
+          const grow = p.size * (1.55 - t * 0.55);
+          ctx.strokeStyle = `rgba(${p.color},${(t * 0.9).toFixed(3)})`;
+          ctx.lineWidth = 2 + 5 * t;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, grow, grow * 0.5, p.rot || 0, -0.95, 0.95);
+          ctx.stroke();
+          break;
+        }
         case 'ring':
           ctx.strokeStyle = `rgba(${p.color},${(t * 0.8).toFixed(3)})`;
           ctx.lineWidth = 3;
