@@ -22,3 +22,6 @@ window/handheld/orientation=4
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.012, 0.012, 0.03, 1)
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")

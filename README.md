@@ -58,6 +58,27 @@ Layout (mirrors `js/`):
 Rendering is 100% procedural `_draw()` (no external image/model/audio files),
 matching the HTML5 Canvas 2D + WebAudio constraint.
 
+## Terrain3D integration (Godot)
+
+The Godot project ships with the **[Terrain3D](https://github.com/TokisanGames/Terrain3D)**
+addon (v1.1.0-stable) at `godot/addons/terrain_3d/`, enabled in
+`project.godot`. It is built here from source (Linux x86_64 debug + release
+binaries are committed in `addons/terrain_3d/bin/`); the 2D silhouette game
+itself does not depend on it — it is available for 3D terrain backdrops /
+future scenes (works with the project's Compatibility/OpenGLES3 renderer).
+
+- **Requires Godot 4.5+** (per the addon's `compatibility_minimum`).
+- To build binaries for other platforms, from a Terrain3D source checkout:
+  `scons && scons target=template_release` (needs `scons` + the pinned
+  `godot-cpp` submodule), then copy `project/addons/terrain_3d` over
+  `godot/addons/terrain_3d`.
+- In the editor: add a **Terrain3D** node, create its data, and sculpt —
+  see the addon's docs (`Terrain3D/doc/docs/`).
+
+Terrain3D is licensed **MIT** (its `LICENSE.txt` travels with the addon);
+it is used here as an unmodified third-party plugin, credited above. No
+Terrain3D assets or code are merged into the game's own sources.
+
 ## Techniques adapted from open-source projects
 
 Reimplemented in original code (no copied assets, names or story):
