@@ -93,6 +93,8 @@ var throw_now := false
 var guard_broken := 0
 var pending_spell := ""
 var spell_fired := false
+var _boss_telegraph := false
+signal phase_changed(phase: int)
 var last_ko: Variant = null
 # locomotion helpers
 var loco_pose: Variant = null
