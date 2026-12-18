@@ -1,0 +1,24 @@
+config_version=5
+
+[application]
+config/name="Shadow & Flame"
+config/description="Dark silhouette 2D fighting game — original title, characters and art."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3")
+
+[autoload]
+Save="*res://scripts/engine/save.gd"
+I18n="*res://scripts/engine/i18n.gd"
+Synth="*res://scripts/engine/audio.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.012, 0.012, 0.03, 1)
