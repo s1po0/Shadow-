@@ -1,6 +1,7 @@
 # Multi-touch + keyboard input. Held state, edge presses, double-tap detection.
 # Port of js/engine/input.js — keyboard handled by Game forwarding _input here;
 # touch buttons call press()/release() directly.
+class_name InputState
 extends Node
 
 const KEYMAP := {

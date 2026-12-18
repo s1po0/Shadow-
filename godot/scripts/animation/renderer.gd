@@ -139,7 +139,7 @@ static func _draw_eyes(ci: CanvasItem, fk: Dictionary, s: float, color: Color) -
 
 # armor / helmet layers that change the silhouette
 static func _draw_armor(ci: CanvasItem, fk: Dictionary, s: float, fighter: Fighter, color: Color) -> void:
-	if fighter.armor_item != null and fk["pos"].has("chest") and fk["pos"].has("spine"):
+	if str(fighter.armor_item) != "" and fk["pos"].has("chest") and fk["pos"].has("spine"):
 		var a: Vector2 = fk["pos"]["spine"]
 		var b: Vector2 = fk["pos"]["chest"]
 		var d := b - a
@@ -148,7 +148,7 @@ static func _draw_armor(ci: CanvasItem, fk: Dictionary, s: float, fighter: Fight
 			length = 1.0
 			d = Vector2(0, -1)
 		var n := Vector2(-d.y / length, d.x / length)
-		var tier := str(fighter.get("armorTier", "common"))
+		var tier := fighter.armor_tier
 		var bulge := 26.0 if tier == "legendary" else 23.0 if tier == "epic" else 21.0 if tier == "rare" else 18.0
 		var f := int(fk.get("facing", 1))
 		var poly := PackedVector2Array([
@@ -165,12 +165,12 @@ static func _draw_armor(ci: CanvasItem, fk: Dictionary, s: float, fighter: Fight
 		var trim := Color(color.r, color.g, color.b, 0.85)
 		poly.append(poly[0])
 		ci.draw_polyline(poly, trim, 2.4 * s)
-	if fighter.helmet_item != null and fk["pos"].has("neck"):
+	if str(fighter.helmet_item) != "" and fk["pos"].has("neck"):
 		var head := SkeletonRig.bone_tip(fk, "neck")
 		var r := 15.0 * s
 		var f2 := int(fk.get("facing", 1))
 		var ink := Color("050509")
-		var htier := str(fighter.get("helmetTier", "common"))
+		var htier := fighter.helmet_tier
 		var hel := PackedVector2Array()
 		for i in 20:
 			var ea := i * TAU / 20.0
@@ -258,7 +258,7 @@ static func draw_fighter(ci: CanvasItem, fighter: Fighter, opts: Dictionary = {}
 		fighter.trail.draw(ci, Color("ff5a50") if fighter.is_rage else Color(1.0, 0.667, 0.353))
 
 	# eyes last (on top of helmet)
-	_draw_eyes(ci, fk, s, Color.WHITE if flashing else fighter.get("eyeColor", Color("4fd8ff")))
+	_draw_eyes(ci, fk, s, Color.WHITE if flashing else fighter.eye_color)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 static func tier_color(tier: String) -> Color:
