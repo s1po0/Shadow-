@@ -24,7 +24,7 @@ var hitstop := 0.0
 var time_scale := 1.0
 var slow_t := 0.0
 var arena: Dictionary
-var bg: RefCounted
+var bg: WorldBackgrounds
 var time := 0.0
 var paused := false
 var stats := {"damage": [0.0, 0.0], "maxCombo": [0, 0], "parries": 0,
@@ -588,3 +588,92 @@ func dispose() -> void:
 	projectiles.clear()
 	fighters = []
 	brains = []
+
+# ---------- render (screen-space bg + world-space fight) ----------
+func render(ci: CanvasItem, view_w: float, view_h: float, dt: float, _alpha: float) -> void:
+	# background in screen space
+	bg.draw(ci, camera.x, camera.y, view_w, view_h, dt)
+
+	# world space transform (mirrors camera.apply in JS)
+	var sc := camera.view_scale(view_w, view_h)
+	var origin := Vector2(view_w * 0.5 - camera.x * sc + camera.ox,
+		view_h * 0.5 - camera.y * sc + camera.oy)
+	ci.draw_set_transform(origin, 0.0, Vector2(sc, sc))
+	var half_w := view_w * 0.5 / sc
+	WorldArenas.draw_ground(ci, arena, camera.x, half_w)
+	WorldArenas.draw_torches(ci, arena, time)
+
+	# ground shadows
+	for f in fighters:
+		var ff: Fighter = f
+		WorldArenas.draw_fighter_shadow(ci, ff.x, ff.y, 46.0 * ff.scale, 0.3 if ff.dead else 0.5)
+
+	# fighters
+	for f in fighters:
+		FighterRenderer.draw_fighter(ci, f, {"quality": _quality})
+
+	_draw_projectiles(ci)
+	particles.draw(ci, _quality)
+
+	# reset + vignette + cinematic grade
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	bg.draw_vignette(ci, view_w, view_h)
+	if _quality != "low":
+		ci.draw_rect(Rect2(0, 0, view_w, view_h), Color(0.68, 0.75, 0.91, 0.14), true)
+	# hitstop flash
+	if hitstop > 0.06:
+		ci.draw_rect(Rect2(0, 0, view_w, view_h), Color(1, 1, 1, 0.12), true)
+
+func _draw_projectiles(ci: CanvasItem) -> void:
+	for p in projectiles.items:
+		if not bool(p["active"]):
+			continue
+		var kind := str(p["kind"])
+		var col := Color.html(str(p["color"]))
+		var px: float = p["x"]
+		var py: float = p["y"]
+		match kind:
+			"ring":
+				ci.draw_arc(Vector2(px, py), float(p["r"]), 0.0, TAU, 44, col, 8.0)
+				ci.draw_arc(Vector2(px, py), float(p["r"]), 0.0, TAU, 44,
+					Color(col.r, col.g, col.b, 0.3), 20.0)
+			"strike":
+				var warn: float = p.get("warn", 0.0)
+				if warn > 0.0:
+					# dashed ellipse warning
+					var r: float = p["r"]
+					for i in 14:
+						var a0 := i * TAU / 14.0
+						ci.draw_arc(Vector2(px, 0.0), r, a0, a0 + TAU / 28.0, 6,
+							Color(0.78, 0.9, 1.0, 0.8), 3.0)
+				else:
+					ci.draw_line(Vector2(px, -560.0), Vector2(px, 0.0),
+						Color(0.92, 1.0, 1.0), 10.0)
+					DrawX.radial(ci, Vector2(px, -280.0), 40.0,
+						Color(0.81, 0.91, 1.0, 0.5), Color(0.81, 0.91, 1.0, 0.0))
+			"clone":
+				var alpha := 0.4 if float(p.get("spawnT", 0.0)) > 0.0 else 0.85
+				var body := Color(0.04, 0.04, 0.06, alpha)
+				var body_pts := PackedVector2Array()
+				for i in 18:
+					var ea := i * TAU / 18.0
+					body_pts.append(Vector2(px + cos(ea) * 22.0, py - 70.0 + sin(ea) * 56.0))
+				ci.draw_colored_polygon(body_pts, body)
+				body_pts.append(body_pts[0])
+				ci.draw_polyline(body_pts, col, 3.0)
+				ci.draw_circle(Vector2(px, py - 132.0), 15.0, body)
+				ci.draw_arc(Vector2(px, py - 132.0), 15.0, 0.0, TAU, 20, col, 3.0)
+			"wave":
+				var tex := DrawX.radial_tex(96, Color(1.0, 0.95, 0.82), Color(col.r, col.g, col.b, 0.0))
+				ci.draw_texture_rect(tex, Rect2(px - float(p["r"]), py - float(p["r"]) * 1.3,
+					float(p["r"]) * 2.0, float(p["r"]) * 2.6), false)
+			"knife":
+				ci.draw_set_transform(Vector2(px, py), float(p.get("angle", 0.0)), Vector2.ONE)
+				var knife := PackedVector2Array([
+					Vector2(10, 0), Vector2(-6, 4), Vector2(-3, 0), Vector2(-6, -4)])
+				ci.draw_colored_polygon(knife, Color("dfe6ff"))
+				knife.append(knife[0])
+				ci.draw_polyline(knife, Color("8aa0ff"), 1.5)
+				ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_:
+				pass

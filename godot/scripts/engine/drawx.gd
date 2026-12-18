@@ -74,3 +74,61 @@ static func panel(ci: CanvasItem, rect: Rect2, fill: Color, border: Color = Colo
 	ci.draw_rect(rect, fill, true)
 	if border.a > 0.0:
 		ci.draw_rect(rect, border, false, border_w)
+
+# multi-stop vertical gradient texture
+static var _grads_cache: Dictionary = {}
+static func gradient_stops(w: int, h: int, colors: PackedColorArray, stops: PackedFloat32Array) -> ImageTexture:
+	var key := "ms,%d,%d,%s" % [w, h, str(colors)]
+	if _grads_cache.has(key):
+		return _grads_cache[key]
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var t := float(y) / maxf(1.0, h - 1.0)
+		var c := colors[colors.size() - 1]
+		for i in range(1, colors.size()):
+			if t <= stops[i]:
+				var span := maxf(0.0001, stops[i] - stops[i - 1])
+				c = colors[i - 1].lerp(colors[i], clampf((t - stops[i - 1]) / span, 0.0, 1.0))
+				break
+		for x in w:
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_grads_cache[key] = tex
+	return tex
+
+# circular radial gradient texture (cached)
+static var _radial_cache: Dictionary = {}
+static func radial_tex(size: int, inner: Color, outer: Color) -> ImageTexture:
+	var key := "r,%d,%s,%s" % [size, inner.to_html(), outer.to_html()]
+	if _radial_cache.has(key):
+		return _radial_cache[key]
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var half := size * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x - half + 0.5, y - half + 0.5).length() / half
+			var c := inner.lerp(outer, clampf(d, 0.0, 1.0))
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_radial_cache[key] = tex
+	return tex
+
+# draw a radial glow circle
+static func radial(ci: CanvasItem, center: Vector2, radius: float, inner: Color, outer: Color) -> void:
+	var tex := radial_tex(96, inner, outer)
+	ci.draw_texture_rect(tex, Rect2(center.x - radius, center.y - radius, radius * 2.0, radius * 2.0), false)
+
+# draw a radial glow ellipse (floor pools, shadows)
+static func radial_ellipse(ci: CanvasItem, center: Vector2, rx: float, ry: float, inner: Color, outer: Color) -> void:
+	var tex := radial_tex(96, inner, outer)
+	ci.draw_texture_rect(tex, Rect2(center.x - rx, center.y - ry, rx * 2.0, ry * 2.0), false)
+
+# quadratic bezier polyline helper (ports ctx.quadraticCurveTo)
+static func quad_points(p0: Vector2, ctrl: Vector2, p1: Vector2, n: int = 8) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(n + 1):
+		var t := float(i) / n
+		var a := p0.lerp(ctrl, t)
+		var b := ctrl.lerp(p1, t)
+		pts.append(a.lerp(b, t))
+	return pts
