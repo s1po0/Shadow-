@@ -189,11 +189,11 @@ func start_match(cfg: Dictionary) -> void:
 	match_ref = Match.new()
 	match_ref.hooks = {
 		"announce": func(txt: String, dur: float = 1.4): hud.announce(txt, dur),
-		"tip": func(key: String, dur: float = 5.0): hud.tip(I18n.t(key), dur),
+		"tip": func(key: String, dur: float = 5.0): hud.tip(key, dur),
 		"onCombo": func(n: int, f: Fighter): hud.flash_combo(n, f != null and not f.is_player),
 		"onParry": func(): _bump_stat("parries"),
 		"onKO": func(): _bump_stat("ko"),
-		"onSpell": func(): _bump_stat("spellsCast"),
+		"onSpell": func(_spell_id = null): _bump_stat("spellsCast"),
 		"onRage": func(): _bump_stat("rageUsed"),
 		"onMatchEnd": func(res: Dictionary): _finish_match(res),
 	}
