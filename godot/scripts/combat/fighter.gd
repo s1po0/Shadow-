@@ -447,8 +447,10 @@ func update(dt: float, world: Variant, intent_arg: Dictionary = {}) -> void:
 
 	var intent := intent_arg
 	if intent.is_empty():
-		if is_player and _world != null and _world.player_intent is Dictionary and not _world.player_intent.is_empty():
-			intent = _world.player_intent
+		if is_player and _world != null:
+			var pi = _world.get("player_intent")
+			if pi is Dictionary and not (pi as Dictionary).is_empty():
+				intent = pi
 		else:
 			intent = ai_intent
 
@@ -574,7 +576,7 @@ func _act_locomotion(dt: float, intent: Dictionary, world: Variant) -> void:
 		set_state("walk")
 		walk_dist += absf(vx) * dt
 		walk_phase = fposmod(walk_dist / 90.0, 1.0)
-		if world != null and world.has_method("emit_footstep") and grounded:
+		if world is Object and (world as Object).has_method("emit_footstep") and grounded:
 			var p := walk_phase
 			if last_phase != null and ((float(last_phase) < 0.5 and p >= 0.5) or float(last_phase) > p):
 				world.emit_footstep(x, y)
@@ -656,7 +658,7 @@ func _act_cast(dt: float, world: Variant) -> void:
 	vx *= 0.8
 	if anim.frame >= 10.0 and pending_spell != "" and not spell_fired:
 		spell_fired = true
-		if world != null and world.has_method("cast_spell_now"):
+		if world is Object and (world as Object).has_method("cast_spell_now"):
 			world.cast_spell_now(self, pending_spell)
 	if anim.done:
 		pending_spell = ""
@@ -713,8 +715,9 @@ func _physics(dt: float) -> void:
 				sound = "land"
 				air_atk = false
 				squash_t = maxf(squash_t, 0.1) # landing squash
-				if _world != null and _world.get("particles") != null:
-					_world.particles.dust(x, y, 5, 0.0)
+				var parts = null if _world == null else _world.get("particles")
+				if parts != null:
+					parts.dust(x, y, 5, 0.0)
 			if state == "dead":
 				vx *= 0.4
 			if state == "hitstun" and anim.move_id == "hit_launch":

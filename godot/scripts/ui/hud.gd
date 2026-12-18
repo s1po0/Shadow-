@@ -214,6 +214,10 @@ func _draw_side(ctx: UICtx, side: int, f: Fighter, wins_f: float, right: bool) -
 # touch controls: left stick cluster + action buttons (mobile landscape)
 func _draw_touch(ctx: UICtx) -> void:
 	touch_rects.clear()
+	# on desktop/keyboard the action keys cover everything; only show the
+	# on-screen pad on touch devices (mirrors the HTML5 media query)
+	if not DisplayServer.is_touchscreen_available():
+		return
 	var h := ctx.h
 	var s := 64.0
 	# movement pad (left)

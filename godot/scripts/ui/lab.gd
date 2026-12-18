@@ -40,7 +40,7 @@ func _play() -> void:
 	f.set_state("attack")
 	f.attack_id += 1
 	f.attack_hit = false
-	f.anim.play(move_id, {"blend": 1.0, "speed": speed})
+	f.anim.play(move_id, 1, true, speed)
 
 func update(dt: float) -> void:
 	if not running or fighter == null:

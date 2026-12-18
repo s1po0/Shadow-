@@ -9,15 +9,15 @@ func default_save() -> Dictionary:
 		"lang": "en",
 		"settings": {
 			"music": 0.7, "sfx": 0.9, "quality": "high",
-			"vibration": true, "show_fps": false,
+			"vibration": true, "showFps": false,
 			"buttons": {"size": 64, "opacity": 0.72, "side": "auto"},
 		},
 		"player": {
 			"name": "Kawa", "level": 1, "xp": 0, "gold": 250, "gems": 5,
-			"stat_points": 0,
+			"statPoints": 0,
 			"stats": {"health": 0, "damage": 0, "speed": 0, "energy": 0},
 			"equipment": {
-				"weapon": "w_fists_1", "helmet": null, "armor": null,
+				"weapon": "w_fists_1", "helmet": "", "armor": "",
 				"ranged": "r_knife_1", "magic": "sp_shockwave",
 			},
 			"owned": ["w_fists_1", "r_knife_1", "sp_shockwave"],
@@ -34,7 +34,7 @@ func default_save() -> Dictionary:
 			"bossesDefeated": 0, "roundsWon": 0, "parries": 0,
 			"spellsCast": 0, "rageUsed": 0, "survived": 0,
 		},
-		"daily": {"last": 0, "streak": 0},
+		"daily": {"last": "", "streak": 0},
 		"lastDailyId": "",
 	}
 

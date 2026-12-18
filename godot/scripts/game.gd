@@ -186,17 +186,23 @@ func start_match(cfg: Dictionary) -> void:
 	var player: Fighter = cfg["player"]
 	var enemy: Fighter = cfg["enemy"]
 	var arena_id := str(cfg.get("arenaId", "act1"))
-	match_ref = Match.new()
-	match_ref.hooks = {
-		"announce": func(txt: String, dur: float = 1.4): hud.announce(txt, dur),
-		"tip": func(key: String, dur: float = 5.0): hud.tip(key, dur),
-		"onCombo": func(n: int, f: Fighter): hud.flash_combo(n, f != null and not f.is_player),
-		"onParry": func(): _bump_stat("parries"),
-		"onKO": func(): _bump_stat("ko"),
-		"onSpell": func(_spell_id = null): _bump_stat("spellsCast"),
-		"onRage": func(): _bump_stat("rageUsed"),
-		"onMatchEnd": func(res: Dictionary): _finish_match(res),
-	}
+	var mode := str(cfg.get("mode", "campaign"))
+	match_ref = Match.new({
+		"mode": mode,
+		"difficulty": str(cfg.get("difficulty", "normal")),
+		"tutorial": bool(cfg.get("tutorial", false)),
+		"endless": bool(cfg.get("endless", false)),
+		"hooks": {
+			"announce": func(txt: String, dur: float = 1.4): hud.announce(txt, dur),
+			"tip": func(key: String, dur: float = 5.0): hud.tip(key, dur),
+			"onCombo": func(n: int, f: Fighter): hud.flash_combo(n, f != null and not f.is_player),
+			"onParry": func(): _bump_stat("parries"),
+			"onKO": func(): _bump_stat("ko"),
+			"onSpell": func(_spell_id = null): _bump_stat("spellsCast"),
+			"onRage": func(): _bump_stat("rageUsed"),
+			"onMatchEnd": func(res: Dictionary): _finish_match(res),
+		},
+	})
 	match_ref.set_quality(str(Save.data.get("settings", {}).get("quality", "high")))
 	var profiles: Array = [null, cfg.get("aiProfile", enemy.enemy_def)]
 	match_ref.setup([player, enemy], arena_id, profiles)
@@ -205,7 +211,6 @@ func start_match(cfg: Dictionary) -> void:
 	_bump_stat("fights")
 	Save.write_save()
 	# versus screen
-	var mode := str(cfg.get("mode", "campaign"))
 	var mode_key := {"duel": "menu.duel", "tournament": "menu.tournament", "survival": "menu.survival",
 		"bossRush": "menu.bossRush", "training": "menu.training", "local2p": "menu.local2p",
 		"daily": "menu.daily"}.get(mode, "")

@@ -38,7 +38,8 @@ func begin(canvas: CanvasItem, view_w: float, view_h: float, click: Vector2, dt2
 		font_bold = ThemeDB.fallback_font
 
 func end() -> void:
-	if click_pos.x < -900.0 and _drag_id != "":
+	# keep the drag id while the mouse button stays down; release ends it
+	if _drag_id != "" and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_drag_id = ""
 
 func _consume(rect: Rect2) -> bool:

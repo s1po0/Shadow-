@@ -286,6 +286,7 @@ func sfx(name: String) -> void:
 		"heartbeat": _tone({"freq": 58, "endFreq": 40, "dur": 0.18, "type": "sine", "peak": 0.5})
 		"typewriter": _tone({"freq": 1700 + rng.randf() * 400, "dur": 0.02, "type": "square", "peak": 0.05})
 		"select": _tone({"freq": 880, "dur": 0.05, "type": "sine", "peak": 0.2})
+		"move": _tone({"freq": 740, "endFreq": 980, "dur": 0.06, "type": "sine", "peak": 0.2})
 		_: pass
 
 func _seq(freqs: Array, dur: float, step: float, otype: String, peak: float) -> void:
